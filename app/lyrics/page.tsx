@@ -6,7 +6,9 @@ import { getCurrentWindow } from '@tauri-apps/api/window';
 import { useEffect, useState, MouseEvent, useRef } from 'react';
 import type { CSSProperties } from 'react';
 import { WindowControls } from '../WindowControls';
+import { AppearanceSettings, useAppearanceSettings } from '../AppearanceSettings';
 import { getLyricsErrorDisplay, getRetrySecondsRemaining } from './errors';
+import { getVisibleLineRange } from './visibleLines';
 
 interface LyricsData {
   plainLyrics: string | null;
@@ -81,6 +83,8 @@ export default function LyricsPage() {
   const [retryAt, setRetryAt] = useState(0);
   const [retrySecondsRemaining, setRetrySecondsRemaining] = useState(0);
   const [pinned, setPinned] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const { opacity, setOpacity, lineCount, setLineCount } = useAppearanceSettings('lyrics');
   const dragRegionProps = pinned ? {} : { 'data-tauri-drag-region': '' };
   
   // Centralized ripple state for all overlay ripples
@@ -468,10 +472,8 @@ export default function LyricsPage() {
         return adjustedPosition >= line.timestamp && (!nextLine || adjustedPosition < nextLine.timestamp);
       });
 
-      // Show previous 2, current, and next 2 lines
       const safeIndex = currentIndex === -1 ? 0 : currentIndex;
-      const startIdx = Math.max(0, safeIndex - 2);
-      const endIdx = Math.min(parsedLyrics.length, safeIndex + 3);
+      const { start: startIdx, end: endIdx } = getVisibleLineRange(currentIndex, parsedLyrics.length, lineCount);
       const visibleLines = parsedLyrics.slice(startIdx, endIdx);
 
       // calculate ripple translate so ripple centers on the active line in the visible window
@@ -524,12 +526,13 @@ export default function LyricsPage() {
         className="w-screen h-screen flex flex-col relative overflow-hidden rounded-lg border border-white/10"
         onMouseDown={handleWindowDragStart}
         style={{
-          background: 'rgba(10,10,10,0.86)',
-          backdropFilter: 'blur(18px)',
-          WebkitBackdropFilter: 'blur(18px)',
+          background: `rgba(10,10,10,${opacity / 100})`,
+          backdropFilter: `blur(${18 * opacity / 86}px)`,
+          WebkitBackdropFilter: `blur(${18 * opacity / 86}px)`,
           userSelect: 'none',
         } as never}
       >
+        {settingsOpen && <AppearanceSettings opacity={opacity} onOpacityChange={setOpacity} onClose={() => setSettingsOpen(false)} lineCount={lineCount} onLineCountChange={setLineCount} />}
         {/* Background ripples */}
         {ripples.map((ripple) => (
           <span
@@ -564,7 +567,7 @@ export default function LyricsPage() {
             </a>
           </div>
           <div className="flex gap-2" data-no-drag>
-            <WindowControls pinned={pinned} onPinPress={handlePinPress} onPinToggle={handlePinToggle} onClose={handleClose} />
+            <WindowControls pinned={pinned} onPinPress={handlePinPress} onPinToggle={handlePinToggle} onClose={handleClose} onSettings={() => setSettingsOpen(true)} />
           </div>
         </div>
 

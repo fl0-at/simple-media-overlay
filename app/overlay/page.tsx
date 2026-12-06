@@ -11,6 +11,7 @@ import { MediaInfo } from './MediaInfo';
 import { MediaTimeline } from './MediaTimeline';
 import { MediaControls } from './MediaControls';
 import { WindowControls } from '../WindowControls';
+import { AppearanceSettings, useAppearanceSettings } from '../AppearanceSettings';
 import UpdateNotification from './UpdateNotification';
 import { StyledImage } from '../StyledImage';
 import { getPlayerInfo, isPlaybackModeSupported, normalizeAppId } from './appInfo';
@@ -114,6 +115,8 @@ export default function OverlayPage() {
   }, []);
   const [clockMs, setClockMs] = useState(() => Date.now());
   const [pinned, setPinned] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const { opacity, setOpacity } = useAppearanceSettings('main');
   const dragRegionProps = pinned ? {} : { 'data-tauri-drag-region': '' };
   const [lyricsOverlayOpen, setLyricsOverlayOpen] = useState(false);
   const [lyricsAvailable, setLyricsAvailable] = useState(false);
@@ -1482,11 +1485,12 @@ export default function OverlayPage() {
         className="relative flex h-full w-full rounded-lg border border-white/10"
         onMouseDown={handleWindowDragStart}
         style={{
-          background: 'rgba(8,8,8,0.82)',
-          backdropFilter: 'blur(18px)',
-          WebkitBackdropFilter: 'blur(18px)',          
+          background: `rgba(8,8,8,${opacity / 100})`,
+          backdropFilter: `blur(${18 * opacity / 82}px)`,
+          WebkitBackdropFilter: `blur(${18 * opacity / 82}px)`,
         } as never}
       >
+        {settingsOpen && <AppearanceSettings opacity={opacity} onOpacityChange={setOpacity} onClose={() => setSettingsOpen(false)} />}
         {/* Background ripples */}
         {ripples.map((ripple) => (
           <span
@@ -1598,7 +1602,7 @@ export default function OverlayPage() {
                   pinned={pinned}
                 />
                 <div className="shrink-0" data-no-drag>
-                  <WindowControls pinned={pinned} onPinPress={handlePinPress} onPinToggle={handlePinToggle} />
+                  <WindowControls pinned={pinned} onPinPress={handlePinPress} onPinToggle={handlePinToggle} onSettings={() => setSettingsOpen(true)} />
                 </div>
               </div>
 
@@ -1663,7 +1667,7 @@ export default function OverlayPage() {
                   <div className="h-4 w-3/4 animate-pulse rounded bg-white/15" />
                   <div className="h-3 w-1/2 animate-pulse rounded bg-white/10" />
                 </div>
-                <WindowControls pinned={pinned} onPinPress={handlePinPress} onPinToggle={handlePinToggle} />
+                <WindowControls pinned={pinned} onPinPress={handlePinPress} onPinToggle={handlePinToggle} onSettings={() => setSettingsOpen(true)} />
               </div>
               <div>
                 <div className="mt-2 h-1.5 w-full animate-pulse rounded-full bg-white/10" aria-hidden="true" />
@@ -1689,7 +1693,7 @@ export default function OverlayPage() {
         ) : (
           <div className="relative z-10 flex h-full w-full flex-col px-3 py-2.5">
             <div className="flex justify-end z-99" {...dragRegionProps}>
-              <WindowControls pinned={pinned} onPinPress={handlePinPress} onPinToggle={handlePinToggle} />
+              <WindowControls pinned={pinned} onPinPress={handlePinPress} onPinToggle={handlePinToggle} onSettings={() => setSettingsOpen(true)} />
             </div>
             <div className="flex flex-1 flex-col items-center justify-center text-center py-2 -mt-6" {...dragRegionProps}>
               <div className="text-sm font-medium text-white/70">
