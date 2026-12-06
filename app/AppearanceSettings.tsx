@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useSyncExternalStore } from 'react';
+import { Modal } from './Modal';
 
 const fallbackValues = new Map<string, number>();
 const unavailableKeys = new Set<string>();
@@ -81,12 +82,12 @@ interface AppearanceSettingsProps {
 
 export function AppearanceSettings({ opacity, onOpacityChange, onClose, onReset, lineCount, onLineCountChange }: AppearanceSettingsProps) {
   return (
-    <div className="absolute inset-2 z-40 rounded-md bg-neutral-900/95 px-3 py-2 text-white" data-no-drag role="region" aria-label="Appearance settings">
+    <Modal className="fixed inset-2 m-0 h-[calc(100%-1rem)] w-[calc(100%-1rem)] max-h-none max-w-none rounded-md bg-neutral-900/95 px-3 py-2 text-white backdrop:bg-transparent" label="Appearance settings" onClose={onClose}>
       <div className="flex items-center justify-between">
         <h2 className="text-sm font-semibold">Appearance</h2>
         <div className="flex items-center gap-2">
           <button type="button" onClick={onReset} className="rounded px-2 py-1 text-sm hover:bg-white/20 focus-visible:ring-2 focus-visible:ring-white">Reset to default</button>
-          <button type="button" onClick={onClose} className="rounded px-2 py-1 text-sm hover:bg-white/20 focus-visible:ring-2 focus-visible:ring-white" aria-label="Close settings">Done</button>
+          <button type="button" data-initial-focus onClick={onClose} className="rounded px-2 py-1 text-sm hover:bg-white/20 focus-visible:ring-2 focus-visible:ring-white" aria-label="Close settings">Done</button>
         </div>
       </div>
       <label className="flex items-center gap-2 text-sm">
@@ -110,6 +111,6 @@ export function AppearanceSettings({ opacity, onOpacityChange, onClose, onReset,
           </select>
         </label>
       )}
-    </div>
+    </Modal>
   );
 }
