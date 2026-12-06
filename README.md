@@ -19,6 +19,7 @@ I decided to add a second overlay that displays synced lyrics, if available, sin
 - ⏯️ Play/Pause, Skip to next or previous track or use the seek bar to skip to a certain part of the currently playing media
 - 🔁 Toggle repeat mode and/or shuffle, [if supported by the player](#current-limitations)
 - 🎼 Toggle the _Lyrics Overlay_ to see synced lyrics, if available on [LRC Library](https://lrclib.net)
+- ⚙️ Adjust background opacity independently in each window; the lyrics window also lets you choose 1 to 5 visible lines
 - ✨ Fancy animations when the currently played media or the playback source changes, is played/paused or the overlay is pinned
 - Album art shows a loading skeleton during track changes and image loading. If artwork is still missing after two seconds or fails to load, the no-art placeholder is shown.
 - 🔃 Automatic app-updates to ensure you are running the latest version
@@ -52,6 +53,8 @@ Download the installer for your platform from the [latest release](https://githu
 
 The app includes automatic updates - you'll be notified when a new version is available, and the app will automatically update and restart!
 Update notifications cover the entire overlay above the media controls. Dismiss them with the notification's close button to return to the media UI.
+
+Use the gear button in either window to open its appearance settings, then select **Done** to return. **Reset to default** resets the settings for that window. Opacity changes only the background (including its blur), not the text, artwork, or controls. Settings are saved locally; fewer lyric lines may be shown near the beginning or end of a track.
 
 ### For developers
 
