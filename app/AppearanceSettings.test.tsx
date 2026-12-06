@@ -26,6 +26,8 @@ describe('appearance settings', () => {
   beforeEach(() => {
     localStorage.clear();
     vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
+    HTMLDialogElement.prototype.showModal = vi.fn();
+    HTMLDialogElement.prototype.close = vi.fn();
     container = document.createElement('div');
     document.body.append(container);
     root = createRoot(container);
@@ -34,6 +36,8 @@ describe('appearance settings', () => {
   afterEach(() => {
     act(() => root.unmount());
     container.remove();
+    Reflect.deleteProperty(HTMLDialogElement.prototype, 'showModal');
+    Reflect.deleteProperty(HTMLDialogElement.prototype, 'close');
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
   });

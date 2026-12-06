@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { listen } from '@tauri-apps/api/event';
 import { getVersion } from '@tauri-apps/api/app';
+import { Modal } from '../Modal';
 
 interface UpdateInfo {
   version: string;
@@ -13,7 +14,7 @@ interface UpdateNotificationProps {
   onDismiss?: () => void;
 }
 
-const notificationClassName = 'fixed inset-0 z-50 overflow-y-auto text-white px-4 py-3 rounded-lg shadow-lg backdrop-blur-sm';
+const notificationClassName = 'fixed inset-0 m-0 h-full w-full max-h-none max-w-none overflow-y-auto text-white px-4 py-3 rounded-lg shadow-lg backdrop-blur-sm backdrop:bg-transparent';
 
 export default function UpdateNotification({ onDismiss }: UpdateNotificationProps) {
   const [updateAvailable, setUpdateAvailable] = useState(false);
@@ -78,103 +79,52 @@ export default function UpdateNotification({ onDismiss }: UpdateNotificationProp
     setupListeners();
   }, []);
 
-  if (justUpdated) {
-    return (
-      <div className={`${notificationClassName} bg-purple-500/90 animate-slide-in`} role="status" data-no-drag>
-        <div className="flex items-start justify-between gap-3">
-          <div>
-            <p className="font-semibold">🎉 Successfully Updated!</p>
-            <p className="text-sm opacity-90">
-              Simple Media Overlay has been updated from v{previousVersion} to v{currentVersion}.
-            </p>
-          </div>
-          <button
-            onClick={() => {
-              setJustUpdated(false);
-              onDismiss?.();
-            }}
-            className="text-white/80 hover:text-white"
-            aria-label="Dismiss update notification"
-          >
-            ✕
-          </button>
-        </div>
-      </div>
-    );
-  }
+  const notification = justUpdated ? {
+    className: 'bg-purple-500/90 animate-slide-in',
+    title: '🎉 Successfully Updated!',
+    message: `Simple Media Overlay has been updated from v${previousVersion} to v${currentVersion}.`,
+    dismiss: () => setJustUpdated(false),
+  } : error ? {
+    className: 'bg-red-500/90',
+    title: '❌ Update Error!',
+    message: error,
+    dismiss: () => setError(''),
+  } : updateDownloaded ? {
+    className: 'bg-green-500/90',
+    title: '✅ Update Ready!',
+    message: `Version ${updateInfo?.version} has been downloaded and will be installed automatically.`,
+    dismiss: () => setUpdateDownloaded(false),
+  } : updateAvailable ? {
+    className: 'bg-blue-500/90 animate-slide-in',
+    title: '⬇️ Downloading Update',
+    message: `Downloading version ${updateInfo?.version} in the background... It will install automatically once downloaded and the app will restart.`,
+    dismiss: () => setUpdateAvailable(false),
+  } : null;
 
-  if (error) {
-    return (
-      <div className={`${notificationClassName} bg-red-500/90`} role="alert" data-no-drag>
-        <div className="flex items-start justify-between gap-3">
-          <div>
-            <p className="font-semibold">❌ Update Error!</p>
-            <p className="text-sm opacity-90">{error}</p>
-          </div>
-          <button
-            onClick={() => {
-              setError('');
-              onDismiss?.();
-            }}
-            className="text-white/80 hover:text-white"
-            aria-label="Dismiss update notification"
-          >
-            ✕
-          </button>
-        </div>
-      </div>
-    );
-  }
+  if (!notification) return null;
 
-  if (updateDownloaded) {
-    return (
-      <div className={`${notificationClassName} bg-green-500/90`} role="status" data-no-drag>
-        <div className="flex items-start justify-between gap-3">
-          <div>
-            <p className="font-semibold">✅ Update Ready!</p>
-            <p className="text-sm opacity-90">
-              Version {updateInfo?.version} has been downloaded and will be installed automatically.
-            </p>
-          </div>
-          <button
-            onClick={() => {
-              setUpdateDownloaded(false);
-              onDismiss?.();
-            }}
-            className="text-white/80 hover:text-white"
-            aria-label="Dismiss update notification"
-          >
-            ✕
-          </button>
-        </div>
-      </div>
-    );
-  }
+  const dismiss = () => {
+    notification.dismiss();
+    onDismiss?.();
+  };
 
-  if (updateAvailable) {
-    return (
-      <div className={`${notificationClassName} bg-blue-500/90 animate-slide-in`} role="status" data-no-drag>
-        <div className="flex items-start justify-between gap-3">
-          <div>
-            <p className="font-semibold">⬇️ Downloading Update</p>
-            <p className="text-sm opacity-90">
-              Downloading version {updateInfo?.version} in the background... It will install automatically once downloaded and the app will restart.
-            </p>
-          </div>
-          <button
-            onClick={() => {
-              setUpdateAvailable(false);
-              onDismiss?.();
-            }}
-            className="text-white/80 hover:text-white"
-            aria-label="Dismiss update notification"
-          >
-            ✕
-          </button>
+  return (
+    <Modal className={`${notificationClassName} ${notification.className}`} label="Update notification" onClose={dismiss}>
+      <div className="flex items-start justify-between gap-3">
+        <div role={error && !justUpdated ? 'alert' : 'status'}>
+          <p className="font-semibold">{notification.title}</p>
+          <p className="text-sm opacity-90">{notification.message}</p>
         </div>
+        <button
+          type="button"
+          data-initial-focus
+          onClick={dismiss}
+          className="text-white/80 hover:text-white"
+          aria-label="Dismiss update notification"
+        >
+          ✕
+        </button>
       </div>
-    );
-  }
-
-  return null;
+    </Modal>
+  );
 }
