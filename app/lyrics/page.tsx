@@ -6,7 +6,7 @@ import { getCurrentWindow } from '@tauri-apps/api/window';
 import { useEffect, useState, MouseEvent, useRef } from 'react';
 import type { CSSProperties } from 'react';
 import { WindowControls } from '../WindowControls';
-import { AppearanceSettings, useAppearanceSettings } from '../AppearanceSettings';
+import { AppearanceSettings, backgroundStyle, useAppearanceSettings } from '../AppearanceSettings';
 import { getLyricsErrorDisplay, getRetrySecondsRemaining } from './errors';
 import { getVisibleLineRange } from './visibleLines';
 
@@ -84,7 +84,7 @@ export default function LyricsPage() {
   const [retrySecondsRemaining, setRetrySecondsRemaining] = useState(0);
   const [pinned, setPinned] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
-  const { opacity, setOpacity, lineCount, setLineCount } = useAppearanceSettings('lyrics');
+  const { opacity, setOpacity, lineCount, setLineCount, reset } = useAppearanceSettings('lyrics');
   const dragRegionProps = pinned ? {} : { 'data-tauri-drag-region': '' };
   
   // Centralized ripple state for all overlay ripples
@@ -526,13 +526,11 @@ export default function LyricsPage() {
         className="w-screen h-screen flex flex-col relative overflow-hidden rounded-lg border border-white/10"
         onMouseDown={handleWindowDragStart}
         style={{
-          background: `rgba(10,10,10,${opacity / 100})`,
-          backdropFilter: `blur(${18 * opacity / 86}px)`,
-          WebkitBackdropFilter: `blur(${18 * opacity / 86}px)`,
+          ...backgroundStyle(opacity),
           userSelect: 'none',
         } as never}
       >
-        {settingsOpen && <AppearanceSettings opacity={opacity} onOpacityChange={setOpacity} onClose={() => setSettingsOpen(false)} lineCount={lineCount} onLineCountChange={setLineCount} />}
+        {settingsOpen && <AppearanceSettings opacity={opacity} onOpacityChange={setOpacity} onReset={reset} onClose={() => setSettingsOpen(false)} lineCount={lineCount} onLineCountChange={setLineCount} />}
         {/* Background ripples */}
         {ripples.map((ripple) => (
           <span

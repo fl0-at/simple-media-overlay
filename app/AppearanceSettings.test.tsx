@@ -3,14 +3,14 @@
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { AppearanceSettings, useAppearanceSettings } from './AppearanceSettings';
+import { AppearanceSettings, backgroundStyle, useAppearanceSettings } from './AppearanceSettings';
 
 function Example({ windowName }: { windowName: 'main' | 'lyrics' }) {
-  const { opacity, setOpacity, lineCount, setLineCount } = useAppearanceSettings(windowName);
+  const { opacity, setOpacity, lineCount, setLineCount, reset } = useAppearanceSettings(windowName);
   return (
     <div style={{ backgroundColor: `rgba(8, 8, 8, ${opacity / 100})` }}>
       <span>Fully opaque content</span>
-      <AppearanceSettings opacity={opacity} onOpacityChange={setOpacity} onClose={() => {}} lineCount={lineCount} onLineCountChange={setLineCount} />
+      <AppearanceSettings opacity={opacity} onOpacityChange={setOpacity} onClose={() => {}} onReset={reset} lineCount={windowName === 'lyrics' ? lineCount : undefined} onLineCountChange={setLineCount} />
     </div>
   );
 }
@@ -40,12 +40,12 @@ describe('appearance settings', () => {
 
   it('keeps defaults for each window and ignores malformed stored values', () => {
     localStorage.setItem('main-background-opacity', '101');
-    localStorage.setItem('lyrics-line-count', '2');
+    localStorage.setItem('lyrics-line-count', '6');
     render('main');
     expect(container.querySelector('input')?.value).toBe('82');
-    expect(container.querySelector('select')?.value).toBe('5');
     render('lyrics');
-    expect(container.querySelector('input')?.value).toBe('86');
+    expect(container.querySelector('select')?.value).toBe('5');
+    expect(container.querySelector('input')?.value).toBe('82');
   });
 
   it('updates and persists background opacity separately without fading content', () => {
@@ -60,20 +60,48 @@ describe('appearance settings', () => {
     expect(container.firstElementChild?.getAttribute('style')).toContain('0.25');
     expect(container.querySelector('span')?.style.opacity).toBe('');
     render('lyrics');
-    expect(container.querySelector('input')?.value).toBe('86');
+    expect(container.querySelector('input')?.value).toBe('82');
     render('main');
     expect(container.querySelector('input')?.value).toBe('25');
   });
 
-  it('persists the selected lyric line count', () => {
+  it('persists each supported lyric line count', () => {
     render('lyrics');
     const select = container.querySelector('select')!;
-    act(() => {
-      select.value = '3';
-      select.dispatchEvent(new Event('change', { bubbles: true }));
+    for (const value of ['1', '2', '3', '4', '5']) {
+      act(() => {
+        select.value = value;
+        select.dispatchEvent(new Event('change', { bubbles: true }));
+      });
+      expect(localStorage.getItem('lyrics-line-count')).toBe(value);
+      expect(select.value).toBe(value);
+    }
+  });
+
+  it('resets only the current window and persists defaults', () => {
+    localStorage.setItem('main-background-opacity', '12');
+    localStorage.setItem('lyrics-background-opacity', '34');
+    localStorage.setItem('lyrics-line-count', '2');
+    render('main');
+    act(() => container.querySelector('button')!.click());
+    expect(localStorage.getItem('main-background-opacity')).toBe('82');
+    expect(localStorage.getItem('lyrics-background-opacity')).toBe('34');
+    expect(localStorage.getItem('lyrics-line-count')).toBe('2');
+    render('lyrics');
+    act(() => container.querySelector('button')!.click());
+    expect(container.querySelector('input')?.value).toBe('82');
+    expect(container.querySelector('select')?.value).toBe('5');
+    expect(localStorage.getItem('lyrics-background-opacity')).toBe('82');
+    expect(localStorage.getItem('lyrics-line-count')).toBe('5');
+  });
+
+  it('uses the same background color and blur at the same opacity', () => {
+    expect(backgroundStyle(82)).toEqual({
+      background: 'rgba(8,8,8,0.82)',
+      backdropFilter: 'blur(18px)',
+      WebkitBackdropFilter: 'blur(18px)',
     });
-    expect(localStorage.getItem('lyrics-line-count')).toBe('3');
-    expect(select.value).toBe('3');
+    expect(backgroundStyle(0).backdropFilter).toBe('blur(0px)');
   });
 
   it('still changes settings when storage is unavailable', () => {
@@ -86,5 +114,7 @@ describe('appearance settings', () => {
       select.dispatchEvent(new Event('change', { bubbles: true }));
     });
     expect(select.value).toBe('1');
+    act(() => container.querySelector('button')!.click());
+    expect(select.value).toBe('5');
   });
 });

@@ -45,30 +45,49 @@ function useNumberSetting(key: string, defaultValue: number, allowed: (value: nu
 }
 
 const validOpacity = (value: number) => Number.isInteger(value) && value >= 0 && value <= 100;
-const validLineCount = (value: number) => [1, 3, 5].includes(value);
+const validLineCount = (value: number) => Number.isInteger(value) && value >= 1 && value <= 5;
+const defaultOpacity = 82;
+const defaultLineCount = 5;
+
+export function backgroundStyle(opacity: number) {
+  const blur = `blur(${18 * opacity / defaultOpacity}px)`;
+  return {
+    background: `rgba(8,8,8,${opacity / 100})`,
+    backdropFilter: blur,
+    WebkitBackdropFilter: blur,
+  };
+}
 
 export function useAppearanceSettings(windowName: 'main' | 'lyrics') {
   const [opacity, setOpacity] = useNumberSetting(
-    `${windowName}-background-opacity`, windowName === 'main' ? 82 : 86, validOpacity,
+    `${windowName}-background-opacity`, defaultOpacity, validOpacity,
   );
-  const [lineCount, setLineCount] = useNumberSetting('lyrics-line-count', 5, validLineCount);
-  return { opacity, setOpacity, lineCount, setLineCount };
+  const [lineCount, setLineCount] = useNumberSetting('lyrics-line-count', defaultLineCount, validLineCount);
+  const reset = () => {
+    setOpacity(defaultOpacity);
+    if (windowName === 'lyrics') setLineCount(defaultLineCount);
+  };
+  return { opacity, setOpacity, lineCount, setLineCount, reset };
 }
 
 interface AppearanceSettingsProps {
   opacity: number;
   onOpacityChange: (value: number) => void;
   onClose: () => void;
+  onReset: () => void;
   lineCount?: number;
   onLineCountChange?: (value: number) => void;
 }
 
-export function AppearanceSettings({ opacity, onOpacityChange, onClose, lineCount, onLineCountChange }: AppearanceSettingsProps) {
+export function AppearanceSettings({ opacity, onOpacityChange, onClose, onReset, lineCount, onLineCountChange }: AppearanceSettingsProps) {
   return (
     <div className="absolute inset-2 z-40 rounded-md bg-neutral-900/95 px-3 py-2 text-white" data-no-drag role="region" aria-label="Appearance settings">
       <div className="flex items-center justify-between">
         <h2 className="text-sm font-semibold">Appearance</h2>
-        <button type="button" onClick={onClose} className="rounded px-2 py-1 text-sm hover:bg-white/20 focus-visible:ring-2 focus-visible:ring-white" aria-label="Close settings">Done</button>
+        <div className="flex items-center gap-2">
+          <button type="button" onClick={onReset} className="rounded px-2 py-1 text-sm hover:bg-white/20 focus-visible:ring-2 focus-visible:ring-white">Reset to default</button>
+          <button type="button" onClick={onClose} className="rounded px-2 py-1 text-sm hover:bg-white/20 focus-visible:ring-2 focus-visible:ring-white" aria-label="Close settings">Done</button>
+        </div>
       </div>
       <label className="flex items-center gap-2 text-sm">
         <span className="whitespace-nowrap">Background opacity</span>
@@ -84,7 +103,9 @@ export function AppearanceSettings({ opacity, onOpacityChange, onClose, lineCoun
           Visible lyric lines
           <select value={lineCount} onChange={(event) => onLineCountChange(Number(event.target.value))} className="rounded bg-neutral-700 px-2 py-1 text-white">
             <option value={1}>1</option>
+            <option value={2}>2</option>
             <option value={3}>3</option>
+            <option value={4}>4</option>
             <option value={5}>5</option>
           </select>
         </label>

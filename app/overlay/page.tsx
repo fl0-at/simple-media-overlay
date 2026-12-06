@@ -11,7 +11,7 @@ import { MediaInfo } from './MediaInfo';
 import { MediaTimeline } from './MediaTimeline';
 import { MediaControls } from './MediaControls';
 import { WindowControls } from '../WindowControls';
-import { AppearanceSettings, useAppearanceSettings } from '../AppearanceSettings';
+import { AppearanceSettings, backgroundStyle, useAppearanceSettings } from '../AppearanceSettings';
 import UpdateNotification from './UpdateNotification';
 import { StyledImage } from '../StyledImage';
 import { getPlayerInfo, isPlaybackModeSupported, normalizeAppId } from './appInfo';
@@ -116,7 +116,7 @@ export default function OverlayPage() {
   const [clockMs, setClockMs] = useState(() => Date.now());
   const [pinned, setPinned] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
-  const { opacity, setOpacity } = useAppearanceSettings('main');
+  const { opacity, setOpacity, reset } = useAppearanceSettings('main');
   const dragRegionProps = pinned ? {} : { 'data-tauri-drag-region': '' };
   const [lyricsOverlayOpen, setLyricsOverlayOpen] = useState(false);
   const [lyricsAvailable, setLyricsAvailable] = useState(false);
@@ -1484,13 +1484,9 @@ export default function OverlayPage() {
         key="main-overlay-container"
         className="relative flex h-full w-full rounded-lg border border-white/10"
         onMouseDown={handleWindowDragStart}
-        style={{
-          background: `rgba(8,8,8,${opacity / 100})`,
-          backdropFilter: `blur(${18 * opacity / 82}px)`,
-          WebkitBackdropFilter: `blur(${18 * opacity / 82}px)`,
-        } as never}
+        style={backgroundStyle(opacity)}
       >
-        {settingsOpen && <AppearanceSettings opacity={opacity} onOpacityChange={setOpacity} onClose={() => setSettingsOpen(false)} />}
+        {settingsOpen && <AppearanceSettings opacity={opacity} onOpacityChange={setOpacity} onReset={reset} onClose={() => setSettingsOpen(false)} />}
         {/* Background ripples */}
         {ripples.map((ripple) => (
           <span
