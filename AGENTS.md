@@ -20,6 +20,7 @@ Simple Media Overlay is a Tauri 2 desktop application with a Next.js/React front
   - if it's not possible to mitigate the vulnearbilities with simple package updates, point that out
 - run `npm update` if you haven't already done so
 - before implementing big architectural changes, ask for approval
+- if anything requires clarification, ask
 
 ### After making code changes
 
