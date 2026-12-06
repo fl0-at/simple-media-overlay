@@ -1530,7 +1530,7 @@ export default function OverlayPage() {
               <StyledImage
                 src={getPlayerInfo(effectiveSnapshot?.source_app_id ?? sourceAppId).imageSrc}
                 alt={getPlayerInfo(effectiveSnapshot?.source_app_id ?? sourceAppId).name}
-                className={`absolute -bottom-[calc(0.5vh+4px)] -left-[1.5vw] h-10 w-10 p-1 shadow-lg ${isFading && appSwitchDirection
+                className={`absolute -bottom-[calc(0.5vh+4px)] left-[-1.5vw] h-10 w-10 p-1 shadow-lg ${isFading && appSwitchDirection
                   ? appSwitchDirection === 'up'
                     ? 'app-slide-out-down opacity-30'
                     : 'app-slide-out-up opacity-30'
@@ -1547,7 +1547,7 @@ export default function OverlayPage() {
               />
 
               <button
-                className={`absolute -bottom-[0.5vh] -right-[1.5vw] flex h-8 w-8 items-center justify-center rounded-full transition-colors overflow-hidden ${lyricsOverlayOpen
+                className={`absolute bottom-[-0.5vh] right-[-1.5vw] flex h-8 w-8 items-center justify-center rounded-full transition-colors overflow-hidden ${lyricsOverlayOpen
                   ? lyricsAvailable 
                     ? 'bg-white hover:bg-white/80 text-black' 
                     : 'bg-white hover:bg-white/80 text-red-800'
@@ -1645,11 +1645,11 @@ export default function OverlayPage() {
             <div className="relative flex h-full w-28 shrink-0 items-center justify-center" {...dragRegionProps}>
               <div className="h-26 w-26 shrink-0 animate-pulse rounded-lg bg-white/10" />
               <div
-                className="absolute -bottom-[calc(0.5vh+4px)] -left-[1.5vw] h-10 w-10 animate-pulse rounded bg-white/10"
+                className="absolute -bottom-[calc(0.5vh+4px)] left-[-1.5vw] h-10 w-10 animate-pulse rounded bg-white/10"
                 aria-hidden="true"
               />
               <div
-                className="absolute -bottom-[0.5vh] -right-[1.5vw] h-8 w-8 animate-pulse rounded-full bg-white/15"
+                className="absolute bottom-[-0.5vh] right-[-1.5vw] h-8 w-8 animate-pulse rounded-full bg-white/15"
                 aria-hidden="true"
               />
             </div>
@@ -1701,8 +1701,8 @@ export default function OverlayPage() {
             </div>
           </div>
         )}
-        <UpdateNotification />
       </div>
+      <UpdateNotification />
     </div>
   );
 }
