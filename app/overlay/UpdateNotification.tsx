@@ -13,6 +13,8 @@ interface UpdateNotificationProps {
   onDismiss?: () => void;
 }
 
+const notificationClassName = 'fixed inset-0 z-50 overflow-y-auto text-white px-4 py-3 rounded-lg shadow-lg backdrop-blur-sm';
+
 export default function UpdateNotification({ onDismiss }: UpdateNotificationProps) {
   const [updateAvailable, setUpdateAvailable] = useState(false);
   const [updateDownloaded, setUpdateDownloaded] = useState(false);
@@ -78,7 +80,7 @@ export default function UpdateNotification({ onDismiss }: UpdateNotificationProp
 
   if (justUpdated) {
     return (
-      <div className="fixed top-4 right-4 bg-purple-500/90 text-white px-4 py-3 rounded-lg shadow-lg backdrop-blur-sm max-w-sm animate-slide-in z-500">
+      <div className={`${notificationClassName} bg-purple-500/90 animate-slide-in`} role="status" data-no-drag>
         <div className="flex items-start justify-between gap-3">
           <div>
             <p className="font-semibold">🎉 Successfully Updated!</p>
@@ -91,7 +93,8 @@ export default function UpdateNotification({ onDismiss }: UpdateNotificationProp
               setJustUpdated(false);
               onDismiss?.();
             }}
-            className="text-white/80 hover:text-white z-999"
+            className="text-white/80 hover:text-white"
+            aria-label="Dismiss update notification"
           >
             ✕
           </button>
@@ -102,7 +105,7 @@ export default function UpdateNotification({ onDismiss }: UpdateNotificationProp
 
   if (error) {
     return (
-      <div className="fixed top-4 right-4 bg-red-500/90 text-white px-4 py-3 rounded-lg shadow-lg backdrop-blur-sm max-w-sm">
+      <div className={`${notificationClassName} bg-red-500/90`} role="alert" data-no-drag>
         <div className="flex items-start justify-between gap-3">
           <div>
             <p className="font-semibold">❌ Update Error!</p>
@@ -114,6 +117,7 @@ export default function UpdateNotification({ onDismiss }: UpdateNotificationProp
               onDismiss?.();
             }}
             className="text-white/80 hover:text-white"
+            aria-label="Dismiss update notification"
           >
             ✕
           </button>
@@ -124,7 +128,7 @@ export default function UpdateNotification({ onDismiss }: UpdateNotificationProp
 
   if (updateDownloaded) {
     return (
-      <div className="fixed top-4 right-4 bg-green-500/90 text-white px-4 py-3 rounded-lg shadow-lg backdrop-blur-sm max-w-sm">
+      <div className={`${notificationClassName} bg-green-500/90`} role="status" data-no-drag>
         <div className="flex items-start justify-between gap-3">
           <div>
             <p className="font-semibold">✅ Update Ready!</p>
@@ -138,6 +142,7 @@ export default function UpdateNotification({ onDismiss }: UpdateNotificationProp
               onDismiss?.();
             }}
             className="text-white/80 hover:text-white"
+            aria-label="Dismiss update notification"
           >
             ✕
           </button>
@@ -148,7 +153,7 @@ export default function UpdateNotification({ onDismiss }: UpdateNotificationProp
 
   if (updateAvailable) {
     return (
-      <div className="fixed top-4 right-4 bg-blue-500/90 text-white px-4 py-3 rounded-lg shadow-lg backdrop-blur-sm max-w-sm animate-slide-in">
+      <div className={`${notificationClassName} bg-blue-500/90 animate-slide-in`} role="status" data-no-drag>
         <div className="flex items-start justify-between gap-3">
           <div>
             <p className="font-semibold">⬇️ Downloading Update</p>
@@ -162,6 +167,7 @@ export default function UpdateNotification({ onDismiss }: UpdateNotificationProp
               onDismiss?.();
             }}
             className="text-white/80 hover:text-white"
+            aria-label="Dismiss update notification"
           >
             ✕
           </button>

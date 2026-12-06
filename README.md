@@ -51,6 +51,7 @@ Download the installer for your platform from the [latest release](https://githu
 - **Linux**: AppImage
 
 The app includes automatic updates - you'll be notified when a new version is available, and the app will automatically update and restart!
+Update notifications cover the entire overlay above the media controls. Dismiss them with the notification's close button to return to the media UI.
 
 ### For developers
 
