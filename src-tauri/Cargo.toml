@@ -1,6 +1,6 @@
 [package]
 name = "simple-media-overlay"
-version = "1.0.8"
+version = "1.1.0-dev.2"
 description = "A simple media overlay that also lets you control media playback"
 authors = ["Florian Löffler"]
 license = "MIT"
