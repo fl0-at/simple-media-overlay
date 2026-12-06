@@ -22,11 +22,10 @@ export function collectRelease(root, env) {
   if (!["windows-x86_64", "linux-x86_64"].includes(platform)) throw new Error(`Unsupported platform ${platform}`);
   const extension = platform === "linux-x86_64" ? ".AppImage" : channel === "development" ? "-setup.exe" : ".msi";
   const installers = files(join(root, "src-tauri", "target", "release", "bundle"))
-    .filter((path) => path.endsWith(extension));
-  if (installers.length !== 1) throw new Error(`Expected one ${extension} installer, got ${installers.length}`);
+    .filter((path) => path.endsWith(extension) && basename(path).includes(`_${version}_`));
+  if (installers.length !== 1) throw new Error(`Expected one ${extension} installer for ${version}, got ${installers.length}`);
   const installer = installers[0];
   const name = basename(installer);
-  if (!name.includes(`_${version}_`)) throw new Error(`Installer ${name} does not match embedded version ${version}`);
   const signature = readFileSync(`${installer}.sig`, "utf8").trim();
   if (!signature) throw new Error(`Empty signature for ${name}`);
   const destination = join(root, "release-assets");
