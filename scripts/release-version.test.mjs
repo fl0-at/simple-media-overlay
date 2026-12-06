@@ -179,6 +179,8 @@ describe("version commits and promotion in a real temporary Git repository", () 
     const bundle = join(root, "src-tauri", "target", "release", "bundle", "installer");
     mkdirSync(bundle, { recursive: true });
     const name = `simple-media-overlay_${version}_${suffix}`;
+    const staleVersion = channel === "development" ? "1.0.7-dev.1" : "1.0.7";
+    writeFileSync(join(bundle, `simple-media-overlay_${staleVersion}_${suffix}`), "stale installer");
     writeFileSync(join(bundle, name), "installer");
     const env = { RELEASE_TAG: `v${version}`, RELEASE_CHANNEL: channel, RELEASE_PLATFORM: platform, GITHUB_REPOSITORY: "example/overlay" };
     expect(() => collectRelease(root, env)).toThrow();

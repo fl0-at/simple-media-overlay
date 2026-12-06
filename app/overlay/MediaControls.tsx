@@ -49,7 +49,6 @@ export function MediaControls({
   return (
     <div
       className="flex items-center gap-3 mt-3 justify-center"
-      data-no-drag
       style={{
         userSelect: 'none',
       } as never}
